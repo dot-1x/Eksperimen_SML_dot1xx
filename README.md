@@ -18,3 +18,19 @@ python -m nbconvert --execute --to notebook --output-dir /tmp preprocessing/Eksp
 ```
 
 Secara default notebook menulis dataset terolah ke `preprocessing/house_price_preprocessing/`. Tetapkan `SML_PREPROCESS_OUTPUT` untuk mengarahkan ekspor notebook ke direktori lain saat membandingkan hasil.
+
+## Preprocessing otomatis
+
+```bash
+python preprocessing/automate_dot1xx.py
+```
+
+Skrip membaca `house_price_raw.csv` dan menulis `train.csv`, `validation.csv`, `test.csv`, serta `encoder.joblib` ke `preprocessing/house_price_preprocessing/`. Gunakan `--input` dan `--output-dir` untuk mengganti kedua path.
+
+Ketiga CSV berisi 133 fitur dan kolom target `price`. Transaksi berharga positif dibagi secara kronologis berdasarkan tanggal unik. Encoder lokasi dipelajari dari train untuk dipakai kembali pada validasi, test, dan inferensi.
+
+| Partisi | Tanggal transaksi | Baris |
+| --- | --- | ---: |
+| Train | 2 Mei–19 Juni 2014 | 3.075 |
+| Validasi | 20–29 Juni 2014 | 752 |
+| Test | 30 Juni–10 Juli 2014 | 724 |
