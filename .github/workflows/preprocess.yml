@@ -1,0 +1,52 @@
+name: Preprocess house-price data
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - house_price_raw.csv
+      - preprocessing/automate_dot1xx.py
+      - requirements.txt
+      - .github/workflows/preprocess.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: house-price-preprocessing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preprocess:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Generate the dataset splits and encoder
+        run: python preprocessing/automate_dot1xx.py
+      - name: Commit updated datasets
+        run: |
+          git add -- preprocessing/house_price_preprocessing
+          if git diff --cached --quiet; then
+            echo "The preprocessed datasets are current."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Regenerate the preprocessed house-price datasets' \
+            --trailer 'Co-authored-by: codex <codex@openai.com>'
+          git push origin HEAD:refs/heads/main
+      - name: Upload the datasets and encoder
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: house-price-preprocessing
+          path: preprocessing/house_price_preprocessing/
+          if-no-files-found: error

@@ -34,3 +34,7 @@ Ketiga CSV berisi 133 fitur dan kolom target `price`. Transaksi berharga positif
 | Train | 2 Mei–19 Juni 2014 | 3.075 |
 | Validasi | 20–29 Juni 2014 | 752 |
 | Test | 30 Juni–10 Juli 2014 | 724 |
+
+## GitHub Actions
+
+Workflow `Preprocess house-price data` berjalan secara manual pada branch `main` dan saat data mentah, skrip, dependensi, atau konfigurasi workflow berubah. Setiap run yang berhasil menyediakan CSV dan encoder sebagai artefak `house-price-preprocessing`. Jika hasil preprocessing berubah, workflow memperbarui berkas terolah melalui commit di `main`.
